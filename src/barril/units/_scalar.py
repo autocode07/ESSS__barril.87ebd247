@@ -64,18 +64,6 @@ class Scalar(AbstractValueWithQuantityObject):
         system (i.e.: callback.After) won't work with it.
     """
 
-    def __init__(self, category, value=None, unit=None):
-        if category.__class__ is tuple:
-            # Support for creating a scalar as:
-            # Scalar((10, 'm'))
-            assert value is None and unit is None
-            value, unit = category
-            AbstractValueWithQuantityObject.__init__(self, value, unit)
-        else:
-            AbstractValueWithQuantityObject.__init__(
-                self, category=category, value=value, unit=unit
-            )
-
     def _InternalCreateWithQuantity(self, quantity, value=None, unit_database=None):
         """
         For internal use only. Is used to initialize the actual quantity.
@@ -221,29 +209,6 @@ class Scalar(AbstractValueWithQuantityObject):
             value_format = self.FORMATTED_VALUE_FORMAT
         return FormatFloat(value_format, self.GetValue(unit))
 
-    def GetFormatted(self, unit=None, value_format=None):
-        """
-        Returns this scalar in a formatted format (i.e.: formatted value + unit).
-
-        :param unit:
-            The unit in which the value should be gotten.
-
-        :type unit: str or list(tuple(str, int)) for derived units.
-
-        :param value_format:
-            @see Scalar.GetFormattedValue
-        """
-        return self.GetFormattedValue(unit, value_format) + self.GetFormattedSuffix(unit)
-
-    # Compare --------------------------------------------------------------------------------------
-
-    def __eq__(self, other):
-        return (
-            type(self) is type(other)
-            and self._value == other.value
-            and self._quantity == other._quantity
-        )
-
     def AlmostEqual(self, other, precision):
         return (
             type(self) is type(other)
@@ -279,18 +244,11 @@ class Scalar(AbstractValueWithQuantityObject):
     def __radd__(self, other):
         return self._DoOperation(other, self, "Sum", lambda a, b: a + b)
 
-    # basic ----------------------------------------------------------------------------------------
-    def __truediv__(self, other):
-        return self._DoOperation(self, other, "Divide", lambda a, b: a / b)
-
     def __floordiv__(self, other):
         return self._DoOperation(self, other, "FloorDivide", lambda a, b: a // b)
 
     def __mul__(self, other):
         return self._DoOperation(self, other, "Multiply", lambda a, b: a * b)
-
-    def __sub__(self, other):
-        return self._DoOperation(self, other, "Subtract", lambda a, b: a - b)
 
     def __add__(self, other):
         return self._DoOperation(self, other, "Sum", lambda a, b: a + b)
@@ -324,9 +282,3 @@ class Scalar(AbstractValueWithQuantityObject):
         else:
             q, v = operation_func(p1.GetQuantity(), p2.GetQuantity(), self._value, p2.value)
         return self.__class__.CreateWithQuantity(q, v)
-
-    def __reduce__(self):
-        """
-        Defining reduce so that we can pickle scalars.
-        """
-        return Scalar, (self._quantity, self.value, None)  # Unit defined in quantity
