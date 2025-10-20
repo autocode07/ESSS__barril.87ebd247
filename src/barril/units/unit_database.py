@@ -975,8 +975,6 @@ class UnitDatabase(Singleton):
         """
         if quantity_type is None:
             all_infos = []
-            for infos in self.quantity_types.values():
-                all_infos.extend(infos)
             return all_infos
         else:
             try:
