@@ -909,13 +909,6 @@ class UnitDatabase(Singleton):
             """
             This is the common case, where the unit matches the quantity type registered.
             """
-            try:
-                # Common case: unit matches the quantity type registered.
-                unit_info = self.unit_to_unit_info[unit]
-                if quantity_type == unit_info.quantity_type:
-                    return unit_info
-            except KeyError:
-                pass  # Just ignore and go through the 'uncommon' case.
             return None
 
         unit_info = TryToGetUnitInfoFromUnit(unit)
